@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zed Games - Play & Upload Zambian Games</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e0e16;color:#e8e8ef;font-family:'Segoe UI',Arial,sans-serif}
+.top{background:#13131f;border-bottom:1px solid #26263a;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;background:#ffd700;color:#000;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:20px}
+.logo b{font-size:19px;letter-spacing:.3px}
+.logo small{display:block;color:#9a9ab0;font-weight:400;font-size:11px;margin-top:1px}
+.btn{border:0;border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.btn-gold{background:#ffd700;color:#111}
+.btn-dark{background:#23233a;color:#fff;border:1px solid #34344f}
+.btn-small{padding:7px 10px;font-size:12px}
+.hero{padding:22px 14px 6px;max-width:1000px;margin:auto}
+.hero h1{font-size:28px;line-height:1.15;margin:6px 0 8px}
+.hero h1 span{color:#ffd700}
+.hero p{color:#a8a8bd;line-height:1.5;font-size:14px;margin:0}
+.pill{display:inline-block;background:#1e2a1e;color:#7ee787;border:1px solid #2a452a;padding:5px 9px;border-radius:999px;font-size:12px}
+.toolbar{max-width:1000px;margin:16px auto 0;padding:0 14px;display:flex;gap:8px}
+.toolbar input{flex:1;background:#1a1a2b;border:1px solid #2e2e46;color:#fff;padding:12px 14px;border-radius:999px;outline:none}
+.toolbar input::placeholder{color:#77778f}
+.wrap{max-width:1000px;margin:auto;padding:12px 14px 60px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:14px 0 10px}
+.section-head h2{margin:0;font-size:18px}
+.section-head p{margin:0;color:#8f8fa5;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}.hero h1{font-size:36px}}
+.card{background:#171724;border:1px solid #26263a;border-radius:16px;overflow:hidden}
+.card img{width:100%;height:130px;object-fit:cover;background:#222;display:block}
+.card-body{padding:12px}
+.card-body h3{margin:0 0 4px;font-size:15px}
+.card-body p{margin:0;color:#9b9bb0;font-size:12.5px;line-height:1.4;min-height:34px}
+.meta{margin:8px 0 10px;color:#77778f;font-size:11px}
+.play{width:100%;background:#fff;color:#111}
+.how{background:#171724;border:1px solid #26263a;border-radius:16px;padding:14px;margin-top:18px}
+.how h3{margin:0 0 8px}
+.how ol{margin:0;padding-left:18px;color:#bdbdcd;font-size:13px;line-height:1.7}
+.how b{color:#fff}
+footer{padding:20px 14px;text-align:center;color:#6f6f84;font-size:12px;border-top:1px solid #1f1f2e}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;padding:18px;z-index:50;overflow-y:auto}
+.modal.open{display:block}
+.sheet{max-width:520px;margin:20px auto;background:#191926;border:1px solid #2c2c44;border-radius:18px;padding:18px}
+.sheet h2{margin:0 0 6px}
+.sheet p{color:#a5a5ba;font-size:13px;line-height:1.5}
+.sheet input,.sheet textarea{width:100%;background:#11111c;border:1px solid #2d2d45;color:#fff;padding:12px;border-radius:10px;margin:7px 0;outline:none}
+.sheet textarea{min-height:70px;resize:vertical}
+.sheet label{font-size:12px;color:#9a9ab0}
+.close{float:right;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
+.notice{font-size:12px;background:#1c1c2e;border:1px solid #2c2c44;padding:10px;border-radius:10px;color:#bdbdcd;line-height:1.5}
+.key-row{background:#11111c;border:1px solid #2a2a3f;padding:10px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">
+    <div class="logo-mark">Z</div>
+    <div><b>ZED GAMES</b><small>Made in Zambia • Play free</small></div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-dark" onclick="openModal('buyModal')">Get Key - K50</button>
+    <button class="btn btn-gold" onclick="openModal('uploadModal')">+ Upload</button>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="pill">● Games live right now</span>
+  <h1>Zambian games.<br>Built by us, <span>for us.</span></h1>
+  <p>No downloads that eat your bundles. Just tap play. If you made a game in HTML, upload it here and people will actually play it.</p>
+</div>
+
+<div class="toolbar">
+  <input id="search" placeholder="Search a game... e.g. Kapenta Run" oninput="loadGames()">
+  <button class="btn btn-dark" onclick="openModal('masterModal')">Admin</button>
+</div>
+
+<div class="wrap">
+  <div class="section-head"><h2>Fresh uploads</h2><p id="count">Loading...</p></div>
+  <div id="list" class="grid"></div>
+
+  <div class="how">
+    <h3>How uploading works</h3>
+    <ol>
+      <li>You pay <b>K50</b> once for an upload key.</li>
+      <li>WhatsApp Edson your proof on <b>0773421043</b>.</li>
+      <li>He sends you your key. You upload as many games as you want.</li>
+      <li>If you abuse it, your key gets blocked. Simple.</li>
+    </ol>
+  </div>
+</div>
+
+<footer>Zed Games • Ndola, Copperbelt • WhatsApp 0773421043 • Built for Zambian creators</footer>
+
+<div id="buyModal" class="modal"><div class="sheet">
+  <button class="close" onclick="closeModal('buyModal')">×</button>
+  <h2>Get your upload key</h2>
+  <p>It's K50. Pay with Airtel Money or MTN MoMo, then send the screenshot to Edson. He'll reply with your key — usually within an hour.</p>
+  <div class="notice">Airtel / MTN: <b>0773421043 - Edson</b><br>Amount: <b>K50</b><br>Reference: <b>ZED GAMES KEY</b></div><br>
+  <a href="https://wa.me/260773421043?text=Hi%20Edson%2C%20I%20just%20paid%20K50%20for%20my%20ZED%20GAMES%20upload%20key.%20Here%20is%20my%20proof." target="_blank"><button class="btn btn-gold" style="width:100%;padding:13px">Send proof on WhatsApp →</button></a><br><br>
+  <button class="btn btn-dark" style="width:100%" onclick="closeModal('buyModal')">Close</button>
+</div></div>
+
+<div id="uploadModal" class="modal"><div class="sheet">
+  <button class="close" onclick="closeModal('uploadModal')">×</button>
+  <h2>Upload your game</h2>
+  <p>Your game must be a single .html file. If you made it in a folder, zip it first — or ask Edson to help you.</p>
+  <label>Your upload key</label>
+  <input id="ukey" placeholder="e.g. ZED-1234">
+  <label>Game title</label>
+  <input id="utitle" placeholder="e.g. Kapenta Run">
+  <label>Game file (.html or .zip)</label>
+  <input id="ufile" type="file" accept=".html,.zip">
+  <label>Cover image (optional)</label>
+  <input id="uicon" type="file" accept="image/*">
+  <label>What is it about?</label>
+  <textarea id="udesc" placeholder="Short description... what do you do in the game?"></textarea>
+  <button class="btn btn-gold" style="width:100%;padding:13px" onclick="uploadGame()">Upload game</button>
+  <p id="ustatus"></p>
+  <button class="btn btn-dark" onclick="closeModal('uploadModal')">Cancel</button>
+</div></div>
+
+<div id="masterModal" class="modal"><div class="sheet">
+  <button class="close" onclick="closeModal('masterModal')">×</button>
+  <h2>Admin</h2>
+  <p>Only for Edson. If you're not Edson, this won't work for you.</p>
+  <input id="mkey" type="password" placeholder="Master key">
+  <label>New buyer key</label>
+  <input id="newkey" placeholder="e.g. ZED-EDWIN">
+  <label>Buyer name</label>
+  <input id="newname" placeholder="e.g. Edwin">
+  <button class="btn btn-gold" style="width:100%" onclick="createKey()">Create key</button>
+  <p id="mstatus"></p>
+  <div id="keysList"></div>
+  <button class="btn btn-dark" onclick="closeModal('masterModal')">Close</button>
+</div></div>
+
+<script>
+const SB_URL="https://ysxprplxwipfuzrsyihg.supabase.co";
+const SB_KEY="sb_publishable_XqeblwBFv5d0-jmL_8Y9HA_-HlTFBOD";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const MASTER="Edsonbuildspazed";
+function openModal(id){document.getElementById(id).classList.add("open"); if(id==="masterModal") loadKeys();}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+async function loadGames(){
+  let {data}=await sb.from("games").select("*").order("created_at",{ascending:false});
+  let s=document.getElementById("search").value.toLowerCase();
+  let list=(data||[]).filter(g=>g.title.toLowerCase().includes(s));
+  document.getElementById("count").innerText=list.length+" games";
+  document.getElementById("list").innerHTML=list.map(g=>`<div class="card"><img src="${g.icon_url||'https://via.placeholder.com/600x300/171724/ffd700?text=ZED+GAMES'}"><div class="card-body"><h3>${g.title}</h3><p>${g.description||'No description yet.'}</p><div class="meta">by ${g.uploader||'Zed creator'} • Free to play</div><a href="${g.game_url}" target="_blank"><button class="btn play">▶ Play now</button></a></div></div>`).join("") || "<p style='grid-column:1/-1;color:#999;padding:20px;text-align:center'>No games yet. Be the first to upload one.</p>";
+}
+async function uploadGame(){
+  let key=document.getElementById("ukey").value.trim();
+  let title=document.getElementById("utitle").value.trim();
+  let f=document.getElementById("ufile").files[0];
+  let icon=document.getElementById("uicon").files[0];
+  if(!key||!title||!f){document.getElementById("ustatus").innerText="Fill in key, title and file first.";return;}
+  document.getElementById("ustatus").innerText="Checking your key...";
+  let {data:k}=await sb.from("upload_keys").select("*").eq("key_code",key).eq("is_active",true).single();
+  if(!k){document.getElementById("ustatus").innerText="That key is wrong or blocked. Buy one for K50.";return;}
+  document.getElementById("ustatus").innerText="Uploading, hold on...";
+  let fname=Date.now()+"_"+f.name;
+  let {error:e1}=await sb.storage.from("games").upload(fname,f);
+  if(e1){document.getElementById("ustatus").innerText="Upload failed: "+e1.message;return;}
+  let gameUrl=SB_URL+"/storage/v1/object/public/games/"+fname; let iconUrl="";
+  if(icon){let iname=Date.now()+"_icon_"+icon.name; await sb.storage.from("games").upload(iname,icon); iconUrl=SB_URL+"/storage/v1/object/public/games/"+iname;}
+  await sb.from("games").insert({title,uploader:k.owner_name||"Creator",uploader_key:key,game_url:gameUrl,icon_url:iconUrl,description:document.getElementById("udesc").value});
+  document.getElementById("ustatus").innerText="Done! Your game is live."; loadGames();
+}
+async function createKey(){
+  if(document.getElementById("mkey").value.trim()!==MASTER){document.getElementById("mstatus").innerText="Wrong master key.";return;}
+  let nk=document.getElementById("newkey").value.trim(); let nn=document.getElementById("newname").value.trim();
+  if(!nk){document.getElementById("mstatus").innerText="Enter a new key first.";return;}
+  let {error}=await sb.from("upload_keys").insert({key_code:nk,owner_name:nn,role:"buyer",is_active:true});
+  document.getElementById("mstatus").innerText=error?error.message:"Key "+nk+" created for "+nn; loadKeys();
+}
+async function loadKeys(){
+  let {data}=await sb.from("upload_keys").select("*").order("created_at",{ascending:false});
+  document.getElementById("keysList").innerHTML=(data||[]).map(k=>`<div class="key-row"><span><b>${k.key_code}</b><br><small>${k.owner_name||''} • ${k.is_active?'Active':'Blocked'}</small></span><span><button class="btn btn-dark btn-small" onclick="toggleKey('${k.key_code}',${!k.is_active})">${k.is_active?'Block':'Unblock'}</button> <button class="btn btn-dark btn-small" onclick="delKey('${k.key_code}')">Delete</button></span></div>`).join("");
+}
+async function toggleKey(code,val){await sb.from("upload_keys").update({is_active:val}).eq("key_code",code); loadKeys();}
+async function delKey(code){if(confirm("Delete "+code+"?")){await sb.from("upload_keys").delete().eq("key_code",code); loadKeys();}}
+loadGames();
+</script>
+</body>
+</html>
